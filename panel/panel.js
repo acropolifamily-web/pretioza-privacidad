@@ -382,8 +382,9 @@ function pintarVentas() {
   if (lista.length === 0) return;
   tabla(
     $("t-ventas"),
-    ["Fecha", "Cliente", "Ciudad", "Bolsos", "Pago", "Envío", "Total"],
+    ["Pedido", "Fecha", "Cliente", "Ciudad", "Bolsos", "Pago", "Envío", "Total"],
     lista.map((v) => [
+      "PZ-" + String(v.id).padStart(4, "0"),
       fFechaHora.format(new Date(v.fecha)),
       v.nombre || "",
       [v.ciudad, v.departamento].filter(Boolean).join(", "),
@@ -392,7 +393,7 @@ function pintarVentas() {
       pesos(v.envio),
       pesos(v.total),
     ]),
-    [5, 6],
+    [6, 7],
   );
 }
 
