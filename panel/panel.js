@@ -237,14 +237,57 @@ function pintarEstado() {
     : modo === "prueba" ? ["alerta", "!", "Bot en prueba"] : ["critico", "×", "Bot apagado"];
   cont.replaceChildren(icono(def[0], def[1]), document.createTextNode(def[2]));
 
+  // Interruptor general: apaga o enciende el bot para todos los clientes.
+  const apagado = modo !== "activo" && modo !== "prueba";
+  const interruptor = $("interruptor");
+  interruptor.textContent = apagado ? "Encender el bot" : "Apagar el bot";
+  interruptor.className = apagado ? "boton principal" : "boton peligro";
+  interruptor.dataset.encender = String(apagado);
+  interruptor.disabled = false;
+  interruptor.hidden = false;
+
   const aviso = $("aviso");
-  aviso.className = "aviso";
+  aviso.className = apagado ? "aviso fallo" : "aviso";
   let texto = "";
-  if (DEMO) texto = "Estás viendo datos de ejemplo, no clientes reales.";
-  else if (modo === "prueba") texto = "El bot está en prueba: solo responde a tus números. Lo que aparece aquí son tus propias pruebas.";
-  else if (modo !== "activo") texto = "El bot está apagado: no está respondiendo los chats.";
+  if (apagado) {
+    texto = "El bot está apagado: no le responde a ningún cliente. Los mensajes que lleguen mientras tanto no quedan en este panel.";
+  } else if (DEMO) {
+    texto = "Estás viendo datos de ejemplo, no clientes reales.";
+  } else if (modo === "prueba") {
+    texto = "El bot está en prueba: solo responde a tus números. Lo que aparece aquí son tus propias pruebas.";
+  }
   aviso.textContent = texto;
   aviso.hidden = texto === "";
+}
+
+$("interruptor").addEventListener("click", async () => {
+  const boton = $("interruptor");
+  const encender = boton.dataset.encender === "true";
+  const pregunta = encender
+    ? "¿Encender el bot? Volverá a responderle a todos los clientes que escriban."
+    : "¿Apagar el bot? Dejará de responderle a TODOS los clientes hasta que lo vuelvas a encender.\n\nLos anuncios siguen corriendo: si ya no quieres que te escriban, páusalos aparte.";
+  if (!window.confirm(pregunta)) return;
+  boton.disabled = true;
+  try {
+    await pedir({ accion: "encender", encendido: encender });
+  } catch (e) {
+    window.alert("No se pudo cambiar. Inténtalo de nuevo.");
+  }
+  await cargar();
+});
+
+// Marca una referencia como agotada o la vuelve a activar; el bot lo sabe de inmediato.
+async function cambiarAgotado(ref, agotado) {
+  const pregunta = agotado
+    ? "¿Marcar " + ref + " como agotado? El bot dejará de venderlo y ofrecerá los demás.\n\nRecuerda pausar también su anuncio."
+    : "¿Volver a activar " + ref + "? El bot lo ofrecerá de nuevo.";
+  if (!window.confirm(pregunta)) return;
+  try {
+    await pedir({ accion: "agotar", referencia: ref, agotado: agotado });
+  } catch (e) {
+    window.alert("No se pudo cambiar. Inténtalo de nuevo.");
+  }
+  await cargar();
 }
 
 function pintarCifras() {
@@ -293,9 +336,14 @@ function pintarBolsos() {
     fila.tabIndex = 0;
     const nombre = el("div", "nombre");
     nombre.append(el("strong", null, b.ref), document.createTextNode(" " + (BOLSOS[b.ref] || "")));
-    if (agotados.indexOf(b.ref) >= 0) nombre.append(el("span", "agotado", "Agotado"));
+    const estaAgotado = agotados.indexOf(b.ref) >= 0;
+    if (estaAgotado) nombre.append(el("span", "agotado", "Agotado"));
     const pista = barra(Number(b.preguntaron) || 0, max);
     const extra = el("div", "extra", "Llegaron por su anuncio: " + num(b.por_anuncio) + " · Compraron: " + num(b.compraron));
+    const cambiar = el("button", "enlace", estaAgotado ? "Volver a activar" : "Marcar agotado");
+    cambiar.type = "button";
+    cambiar.addEventListener("click", () => cambiarAgotado(b.ref, !estaAgotado));
+    extra.append(cambiar);
     fila.append(nombre, pista, extra);
     tip(fila, num(b.preguntaron), "clientes preguntaron por " + b.ref + " · " + num(b.compraron) + " lo compraron", pista.firstChild);
     return fila;

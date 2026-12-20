@@ -79,6 +79,15 @@ p { margin: 0; }
 }
 .boton:hover, .filtros button:hover { background: var(--lavado); }
 .boton.principal { background: var(--texto-1); color: var(--superficie); border-color: var(--texto-1); padding: 10px 12px; }
+.acciones .boton.principal { padding: 7px 12px; font-weight: 600; }
+.boton.peligro { border-color: var(--critico); }
+.boton:disabled { opacity: 0.55; cursor: default; }
+.enlace {
+  font: inherit; font-size: 12px; cursor: pointer; margin-left: 8px;
+  background: none; color: var(--texto-1);
+  border: 1px solid var(--borde); border-radius: 999px; padding: 2px 9px;
+}
+.enlace:hover { background: var(--lavado); }
 .filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .filtros button { border-radius: 999px; }
 .filtros button[aria-pressed="true"] { background: var(--texto-1); color: var(--superficie); border-color: var(--texto-1); font-weight: 600; }
