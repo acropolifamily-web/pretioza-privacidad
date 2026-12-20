@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://zzgfvpkppjjroukgtuiz.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Panel del remate · PRETIOZA</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body class="viz-root">
+
+<main id="entrada" class="entrada" hidden>
+  <form id="form-entrada" class="tarjeta entrada-caja">
+    <p class="marca">PRETIOZA</p>
+    <h1>Panel del remate</h1>
+    <label for="clave">Contraseña</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <label class="recordar"><input id="recordar" type="checkbox" checked> Recordar en este dispositivo</label>
+    <p id="error-entrada" class="error" role="alert" hidden></p>
+    <button type="submit" class="boton principal">Entrar</button>
+  </form>
+</main>
+
+<div id="app" class="contenedor" hidden>
+  <header class="cabecera">
+    <div>
+      <p class="marca">PRETIOZA</p>
+      <h1>Panel del remate</h1>
+    </div>
+    <div class="acciones">
+      <span id="estado-bot" class="estado"></span>
+      <button id="actualizar" type="button" class="boton">Actualizar</button>
+      <button id="salir" type="button" class="boton">Salir</button>
+    </div>
+  </header>
+
+  <p id="aviso" class="aviso" hidden></p>
+
+  <div class="filtros" role="group" aria-label="Periodo">
+    <button type="button" data-dias="1">Hoy</button>
+    <button type="button" data-dias="7">7 días</button>
+    <button type="button" data-dias="14">14 días</button>
+    <button type="button" data-dias="30">30 días</button>
+    <button type="button" data-dias="0">Todo</button>
+  </div>
+
+  <main id="contenido">
+    <section id="cifras" class="cifras" aria-label="Cifras del periodo"></section>
+
+    <section id="tarjeta-dias" class="tarjeta">
+      <h2>Por día</h2>
+      <div class="multiples">
+        <figure><figcaption>Mensajes recibidos</figcaption><div id="g-mensajes" class="grafica"></div></figure>
+        <figure><figcaption>Clientes nuevos</figcaption><div id="g-clientes" class="grafica"></div></figure>
+        <figure><figcaption>Ventas</figcaption><div id="g-ventas" class="grafica"></div></figure>
+      </div>
+      <details>
+        <summary>Ver tabla</summary>
+        <div class="tabla-scroll"><table id="t-dias"></table></div>
+      </details>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Interés por bolso</h2>
+      <p class="sub">Clientes que preguntaron por cada referencia, de mayor a menor</p>
+      <div id="bolsos" class="filas"></div>
+      <details>
+        <summary>Ver tabla</summary>
+        <div class="tabla-scroll"><table id="t-bolsos"></table></div>
+      </details>
+    </section>
+
+    <section class="tarjeta">
+      <h2>De escribir a comprar</h2>
+      <p class="sub">Cuántos clientes llegaron a cada paso</p>
+      <div id="embudo" class="filas"></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Clientes</h2>
+      <p id="sub-chats" class="sub"></p>
+      <div id="chats" class="chats"></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Ventas</h2>
+      <div class="tabla-scroll"><table id="t-ventas"></table></div>
+      <p id="sin-ventas" class="sub" hidden>Todavía no hay ventas en este periodo.</p>
+    </section>
+  </main>
+
+  <footer class="pie"><span id="actualizado"></span></footer>
+</div>
+
+<dialog id="conv" class="conv" aria-labelledby="conv-titulo">
+  <header>
+    <div>
+      <h2 id="conv-titulo"></h2>
+      <p id="conv-sub" class="sub"></p>
+    </div>
+    <div class="acciones">
+      <a id="conv-wa" class="boton" target="_blank" rel="noopener noreferrer">Abrir en WhatsApp</a>
+      <button id="conv-cerrar" type="button" class="boton">Cerrar</button>
+    </div>
+  </header>
+  <div id="conv-cuerpo" class="conv-cuerpo"></div>
+</dialog>
+
+<div id="tip" class="tip" role="status" hidden></div>
+<script src="panel.js"></script>
+</body>
+</html>
