@@ -413,7 +413,50 @@ function pintar() {
 
 // ---------------------------------------------------------------- conversación
 const dlg = $("conv");
+let abierto = null; // { chat_id, mensajes, pausadoHasta, compro }
+
+// Dice en qué está el bot con ese chat y ajusta el botón de pausar o reanudar.
+function pintarEstadoChat() {
+  const boton = $("conv-pausa");
+  if (!abierto) {
+    boton.hidden = true;
+    return;
+  }
+  const hasta = abierto.pausadoHasta ? new Date(abierto.pausadoHasta) : null;
+  const enPausa = hasta !== null && hasta > new Date();
+  let estado = "";
+  if (enPausa) {
+    estado = hasta.getUTCFullYear() > 2090
+      ? " · El bot está en pausa en este chat hasta que lo reanudes"
+      : " · El bot está en pausa en este chat hasta las " + fHora.format(hasta);
+  } else if (abierto.compro) {
+    estado = " · Ya compró: el bot solo le responde cuándo llega el pedido";
+  }
+  $("conv-sub").textContent = num(abierto.mensajes) + " mensajes" + estado;
+  boton.textContent = enPausa ? "Reanudar el bot aquí" : "Pausar el bot aquí";
+  boton.dataset.pausar = String(!enPausa);
+  boton.disabled = false;
+  boton.hidden = false;
+}
+
+$("conv-pausa").addEventListener("click", async () => {
+  if (!abierto) return;
+  const boton = $("conv-pausa");
+  boton.disabled = true;
+  try {
+    const r = await pedir({ accion: "pausar", chat_id: abierto.chat_id, pausar: boton.dataset.pausar === "true" });
+    abierto.pausadoHasta = r.pausado_hasta;
+    pintarEstadoChat();
+    cargar();
+  } catch (e) {
+    boton.disabled = false;
+    $("conv-sub").textContent = "No se pudo cambiar la pausa. Inténtalo de nuevo.";
+  }
+});
+
 async function abrirChat(c) {
+  abierto = null;
+  pintarEstadoChat();
   $("conv-titulo").textContent = nombreChat(c);
   $("conv-sub").textContent = "Cargando la conversación…";
   const cuerpo = $("conv-cuerpo");
@@ -424,10 +467,13 @@ async function abrirChat(c) {
   dlg.showModal();
   try {
     const r = await pedir({ accion: "chat", chat_id: c.chat_id });
-    const pausa = r.chat.pausado_hasta && new Date(r.chat.pausado_hasta) > new Date()
-      ? " · El bot está en pausa aquí hasta las " + fHora.format(new Date(r.chat.pausado_hasta))
-      : "";
-    $("conv-sub").textContent = num(r.mensajes.length) + " mensajes" + pausa;
+    abierto = {
+      chat_id: c.chat_id,
+      mensajes: r.mensajes.length,
+      pausadoHasta: r.chat.pausado_hasta,
+      compro: r.ventas.length > 0,
+    };
+    pintarEstadoChat();
     cuerpo.replaceChildren(...r.mensajes.map((m) => {
       const tipo = m.rol === "cliente" ? "cliente" : m.rol === "bot" ? "bot" : "nota";
       const d = el("div", "msj " + tipo);
