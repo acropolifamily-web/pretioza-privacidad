@@ -229,7 +229,28 @@ function barra(valor, max) {
 }
 
 // ---------------------------------------------------------------- secciones
+
+// Conexión del WhatsApp en Wasender, según la última revisión del vigilante.
+// Devuelve desde cuándo está caído, o null si está bien o no hay una revisión reciente.
+function pintarWhatsApp() {
+  const cont = $("estado-wa");
+  const w = datos.whatsapp;
+  const edad = w && w.revisado ? Date.now() - new Date(w.revisado).getTime() : Infinity;
+  if (!(edad < 20 * 60 * 1000)) {
+    cont.hidden = true;
+    return null;
+  }
+  const bien = w.estado === "connected";
+  cont.replaceChildren(
+    icono(bien ? "bien" : "critico", bien ? "✓" : "×"),
+    document.createTextNode(bien ? "WhatsApp conectado" : "WhatsApp desconectado"),
+  );
+  cont.hidden = false;
+  return bien ? null : new Date(w.caida || w.revisado);
+}
+
 function pintarEstado() {
+  const caido = pintarWhatsApp();
   const cont = $("estado-bot");
   const modo = datos.modo;
   const def = modo === "activo"
@@ -247,10 +268,13 @@ function pintarEstado() {
   interruptor.hidden = false;
 
   const aviso = $("aviso");
-  aviso.className = apagado ? "aviso fallo" : "aviso";
+  aviso.className = apagado || caido ? "aviso fallo" : "aviso";
   let texto = "";
   if (apagado) {
     texto = "El bot está apagado: no le responde a ningún cliente. Los mensajes que lleguen mientras tanto no quedan en este panel.";
+  } else if (caido) {
+    texto = "WhatsApp está desconectado de Wasender desde las " + fHora.format(caido) +
+      ": el bot no recibe ni responde mensajes. Entra a wasenderapi.com y vuelve a conectar la sesión escaneando el código QR desde WhatsApp Business. Mientras tanto los mensajes siguen llegando al celular: respóndelos a mano.";
   } else if (DEMO) {
     texto = "Estás viendo datos de ejemplo, no clientes reales.";
   } else if (modo === "prueba") {
